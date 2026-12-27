@@ -1,0 +1,11 @@
+name=Macro Builder
+id=MacroBuilder
+author=Pixailz
+description=Build macros with actions. No cheats.
+poster=poster.png
+tags=Build 42
+require=PixLib
+loadModAfter=PixLib
+modversion=1.0.2
+versionMin=42.23.0
+category=qol,features

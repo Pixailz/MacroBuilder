@@ -38,5 +38,5 @@ MBEditActionWindow.AddSetting = {
 	),
 	Washable = MBEditActionWindow.AddWashable,
 
-	-- ExerciseTime = numberSetting("Exercise Time"),
+	ExerciseTime = numberSetting("UI_MacroBuilder_ExerciseTime"),
 }

@@ -1,7 +1,7 @@
 MBDefine = MBDefine or ISBaseObject:derive("MBDefine")
 
 --[[ Metadata ]]--
-MBDefine.Version = "1.0.0"
+MBDefine.Version = getModInfoByID("MacroBuilder"):getModVersion()
 -- MBDefine.Debug = 2
 if MBDefine == nil and PDefine.Debug then
     MBDefine.Debug = 1
@@ -36,7 +36,11 @@ MBDefine.EditActionHeight = 200
 MBDefine.RunningModeWidth = MBDefine.EditActionWidth
 MBDefine.RunningModeHeight = MBDefine.EditActionHeight
 
+--[[ Settings Window ]]--
+MBDefine.SettingsWidth = 300
+
 --[[ Color ]]--
+MBDefine.DefaultOpacity = 70
 MBDefine.PrimaryColor1 = PDefine.PrimaryColor1
 MBDefine.PrimaryColor2 = PDefine.PrimaryColor2
 MBDefine.PrimaryColor3 = PDefine.PrimaryColor3

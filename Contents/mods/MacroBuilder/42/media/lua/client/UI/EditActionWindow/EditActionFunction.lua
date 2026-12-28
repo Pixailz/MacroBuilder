@@ -18,11 +18,10 @@ function MBEditActionWindow.OnClickSettingsSave()
 			if v.valueType == "string" then
 				value = text
 			else
-				value = tonumber(text)
-				if value == nil or value ~= value
-				or value == math.huge or value == -math.huge
-				then
-					MB.Notify:warn(getText("UI_MacroBuilder_InvalidNumber"))
+				local message
+				value, message = PGetInputWindow.check(text, "number")
+				if value == nil then
+					MB.Notify:warn(message)
 					return
 				end
 			end
@@ -45,9 +44,6 @@ function MBEditActionWindow.OnClickSettingsSave()
 		if v.key == "MoveSpriteName" and v.valueType == "string" then
 			if value ~= window.OriginalRef.MoveSpriteName then
 				window.Ref.MoveSpriteName = value
-			-- 	window.Ref.MoveSpriteNameOverride = true
-			-- else
-			-- 	window.Ref.MoveSpriteNameOverride = nil
 			end
 		end
 	end

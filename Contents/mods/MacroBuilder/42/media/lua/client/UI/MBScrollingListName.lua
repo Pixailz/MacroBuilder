@@ -1,5 +1,9 @@
 MBScrollingListName = MBScrollingListName or PReorderableScrollingListBox:derive("MBScrollingListName")
 
+function MBScrollingListName:addMacro(id)
+	self:addItem(id, {}, getText("UI_MacroBuilder_Tooltip") .. ": " .. id)
+end
+
 function MBScrollingListName:addAddCurrentMacro(current_name)
 	if self.AddCurrentMacroButton then return end
 

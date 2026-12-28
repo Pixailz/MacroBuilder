@@ -1,9 +1,15 @@
 MBStorage = MBStorage or ISBaseObject:derive("MBStorage")
 
+local defaultFilename = "MacroBuilder_macros.lua"
+
+local function getPlayerId()
+	return getCurrentUserSteamID() or getClientUsername() or "LocalPlayer"
+end
+
 function MBStorage:new(player)
 	local o = {}
 	setmetatable(o, self)
-	local playerId = getCurrentUserSteamID()
+	local playerId = getPlayerId()
 	o.store = ModData.getOrCreate("MBStorage")
 	o.store[playerId] = o.store[playerId] or {}
 	o.store[playerId].Macros = o.store[playerId].Macros or {}
@@ -142,7 +148,7 @@ end
 
 
 function MBStorage:exportMacros(filename)
-	filename = filename or "MacroBuilder_macros.lua"
+	filename = filename or defaultFilename
 
 	local data = {
 		Macros = self.Macros,
@@ -168,8 +174,58 @@ function MBStorage:exportMacros(filename)
 	return true
 end
 
+local function isMacroValid(id, macro)
+	if type(id) ~= "string" or id == ""
+		or type(macro) ~= "table"
+		or type(macro.actions) ~= "table"
+		or type(macro.setting) ~= "table" then
+		return false
+	end
+
+	local mode = macro.setting.mode
+	if mode ~= "Once" and mode ~= "Loop"
+		and (mode ~= "Macro" or type(macro.setting.modeArg) ~= "string") then
+		return false
+	end
+
+	for i, serialized in ipairs(macro.actions) do
+		if not PActionQueue.isValidSerialized(serialized) then
+			MB.L:error(string.format("Invalid action %d in macro %s", i, id))
+			return false
+		end
+	end
+
+	return true
+end
+
+local function areMacrosValid(data)
+	if type(data.Macros) ~= "table" or type(data.MacrosOrder) ~= "table" then
+		MB.L:error("Invalid macro file")
+		return false
+	end
+
+	local listed = {}
+
+	for _, id in ipairs(data.MacrosOrder) do
+		if listed[id] or not isMacroValid(id, data.Macros[id]) then
+			MB.L:error("Invalid macro: " .. tostring(id))
+			return false
+		end
+		listed[id] = true
+	end
+
+	for id in pairs(data.Macros) do
+		if not listed[id] then
+			MB.L:error("Macro missing from the order: " .. tostring(id))
+			return false
+		end
+	end
+
+	return true
+end
+
 function MBStorage:importMacros(filename)
-	filename = filename or "MacroBuilder_macros.lua"
+	filename = filename or defaultFilename
 
 	local reader = getModStorage():reader(filename)
 
@@ -199,13 +255,13 @@ function MBStorage:importMacros(filename)
 		return false
 	end
 
-	if type(data) ~= "table"
-		or type(data.Macros) ~= "table"
-		or type(data.MacrosOrder) ~= "table" then
-		MB.L:error("Invalid macro file")
+	if not data or not areMacrosValid(data) then
 		return false
 	end
 
+	local playerStore = self.store[getPlayerId()]
+	playerStore.Macros = data.Macros
+	playerStore.MacrosOrder = data.MacrosOrder
 	self.Macros = data.Macros
 	self.MacrosOrder = data.MacrosOrder
 

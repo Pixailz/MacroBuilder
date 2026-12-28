@@ -6,16 +6,13 @@ function MBMainWindow.OnClickMacroRename()
 			MB.MainWindow.current_item.text
 		),
 		MBMainWindow.OnCloseMacroRename,
-		MB.MainWindow.current_item.text
+		MB.MainWindow.current_item.text,
+		MBMainWindow.isCorrectMacroNameInput
 	)
 end
 
 function MBMainWindow.OnCloseMacroRename(value)
-	if not MB.MainWindow.current_item or
-		not MBMainWindow.isCorrectMacroNameInput(value)
-	then
-		return
-	end
+	if not MB.MainWindow.current_item then return end
 	local current_id = MB.MainWindow.current_item.text
 	MB.L:debug(string.format(
 		"Current: %s, New: %s", current_id, value

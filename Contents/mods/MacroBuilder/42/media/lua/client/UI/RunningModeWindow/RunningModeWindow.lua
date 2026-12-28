@@ -25,13 +25,13 @@ function MBRunningModeWindow:new(player)
 end
 
 function MBRunningModeWindow:initialise()
-	self.MainPanel = ISPanel:new(0, 0, 0, 0)
+	self.MainPanel = PPanel:new(0, 0, 0, 0)
 	if MBDefine.Debug then
 		self.MainPanel.backgroundColor = PColor.Red:toTable()
 	end
 	self:addChild(self.MainPanel)
 
-	self.RunningModeFunction = ISPanel:new(0, 0, 0, 0)
+	self.RunningModeFunction = PPanel:new(0, 0, 0, 0)
 	self.MainPanel:addChild(self.RunningModeFunction)
 
 	self.RunningModeFunctionSave = ISButton:new(

@@ -62,27 +62,7 @@ function MBMainWindow.OnClickMacroActionOpenActionWindow()
 	MB.ActionWindow:_open()
 end
 
-local function addSpecialActionFromInput(prompt, createAction)
-	PGetInputWindow.openInputWindow(prompt, function(input)
-		if not MB.MainWindow.current_item then
-			MB.Notify:warn(getText("UI_MacroBuilder_NoMacroSelected"))
-			return
-		end
-		local value = tonumber(input)
-		if not value or value <= 0 or value >= math.huge or value % 1 ~= 0 then
-			MB.Notify:warn(
-				getText("UI_MacroBuilder_SpecialActionPositiveInteger")
-			)
-			return
-		end
-
-		MBActionWindow.addNewActionItem(
-			MB.MainWindow.MacroActionList,
-			createAction(value)
-		)
-		MBMainWindow.MacroActionSetDirty()
-	end)
-end
+local specialActionTypes = { "Wait", "Repeat", "PathFind" }
 
 function MBMainWindow.OnClickMacroActionAddSpecial()
 	if not MB.MainWindow.current_item then
@@ -95,43 +75,32 @@ function MBMainWindow.OnClickMacroActionAddSpecial()
 		button:getAbsoluteX(),
 		button:getAbsoluteY() + button:getHeight()
 	)
-	context:addOption(
-		getText("UI_PLib_SpecialActionWait"),
-		MBMainWindow,
-		MBMainWindow.OnClickAddSpecialType,
-		"Wait"
-	)
-	context:addOption(
-		getText("UI_PLib_SpecialActionRepeat"),
-		MBMainWindow,
-		MBMainWindow.OnClickAddSpecialType,
-		"Repeat"
-	)
-	context:addOption(
-		getText("UI_PLib_SpecialActionPathFind"),
-		MBMainWindow,
-		MBMainWindow.OnClickAddSpecialType,
-		"PathFind"
-	)
+	for _, actionType in ipairs(specialActionTypes) do
+		context:addOption(
+			getText("UI_PLib_SpecialAction" .. actionType),
+			MBMainWindow,
+			MBMainWindow.OnClickAddSpecialType,
+			actionType
+		)
+	end
 end
 
 function MBMainWindow.OnClickAddSpecialType(_, actionType)
-	if actionType == "Wait" then
-		addSpecialActionFromInput(
-			getText("UI_MacroBuilder_SpecialActionWaitPrompt"),
-			PSpecialAction.wait
+	local prompt = getText(
+		"UI_MacroBuilder_SpecialAction" .. actionType .. "Prompt"
+	)
+	PGetInputWindow.openInputWindow(prompt, function(value)
+		if not MB.MainWindow.current_item then
+			MB.Notify:warn(getText("UI_MacroBuilder_NoMacroSelected"))
+			return
+		end
+
+		MBActionWindow.addNewActionItem(
+			MB.MainWindow.MacroActionList,
+			PSpecialAction:new(actionType, value)
 		)
-	elseif actionType == "Repeat" then
-		addSpecialActionFromInput(
-			getText("UI_MacroBuilder_SpecialActionRepeatPrompt"),
-			PSpecialAction.repeatPrevious
-		)
-	elseif actionType == "PathFind" then
-		addSpecialActionFromInput(
-			getText("UI_MacroBuilder_SpecialActionPathFindPrompt"),
-			PSpecialAction.pathFind
-		)
-	end
+		MBMainWindow.MacroActionSetDirty()
+	end, nil, PSpecialAction.getInput(actionType))
 end
 
 function MBMainWindow.OnCloseSettings(status)

@@ -4,19 +4,26 @@ MBHook.RecordList = nil
 
 function MBHook.OnGameStart()
 	MBStorage.instantiateStorage()
+	PTheme.apply(MBOptions.theme:getValue())
+	PTheme.setOpacity(MBOptions.opacity:getValue())
 
 	local player = getPlayer()
 	MB.MainWindow = MBMainWindow:new(player)
 	MB.MainWindow:initialise()
+	ISLayoutManager.RegisterWindow("MacroBuilderMain", MBMainWindow, MB.MainWindow)
 
 	MB.ActionWindow = MBActionWindow:new(player)
 	MB.ActionWindow:initialise()
+	ISLayoutManager.RegisterWindow("MacroBuilderAction", MBActionWindow, MB.ActionWindow)
 
 	MB.EditActionWindow = MBEditActionWindow:new(player)
 	MB.EditActionWindow:initialise()
 
 	MB.RunningModeWindow = MBRunningModeWindow:new(player)
 	MB.RunningModeWindow:initialise()
+
+	MB.SettingsWindow = MBSettingsWindow:new(player)
+	MB.SettingsWindow:initialise()
 
 	MB.Notify = PNotify:new()
 

@@ -26,7 +26,7 @@ function MBActionWindow:_open()
 end
 
 function MBActionWindow:initialise()
-    self.MainPanel = ISPanel:new(0, 0, 0, 0)
+    self.MainPanel = PPanel:new(0, 0, 0, 0)
     if MBDefine.Debug then
         self.MainPanel.backgroundColor = PColor.Red:toTable()
     end
@@ -66,7 +66,7 @@ function MBActionWindow:initialise()
         end
     )
 
-    self.ActionFunctionPanel = ISPanel:new(0, 0, 0, 0)
+    self.ActionFunctionPanel = PPanel:new(0, 0, 0, 0)
     if MBDefine.Debug then
         self.ActionFunctionPanel.backgroundColor = PColor.Emerald:toTable()
     end

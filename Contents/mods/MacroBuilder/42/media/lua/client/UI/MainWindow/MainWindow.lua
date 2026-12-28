@@ -22,6 +22,32 @@ function MBMainWindow:new(player)
 	return o
 end
 
+function MBMainWindow:createChildren()
+	PCollapsableWindow.createChildren(self)
+
+	local collapse = self.collapseButton
+	local gap = self.infoButton.x - self.closeButton.x - self.closeButton.width
+	self.settingsButton = ISButton:new(
+		collapse.x - gap - collapse.width, collapse.y,
+		collapse.width, collapse.height,
+		"", self, MBMainWindow.OnClickSettings
+	)
+	self.settingsButton.anchorLeft = false
+	self.settingsButton.anchorRight = true
+	self.settingsButton:initialise()
+	self.settingsButton.borderColor.a = 0
+	self.settingsButton.backgroundColor.a = 0
+	self.settingsButton.backgroundColorMouseOver.a = 0
+	self.settingsButton:setImage(
+		getTexture("media/ui/inventoryPanes/Button_Gear.png")
+	)
+	self:addChild(self.settingsButton)
+end
+
+function MBMainWindow:OnClickSettings()
+	MB.SettingsWindow:toggle()
+end
+
 local MacroActionButtonOrder = {
 	"MacroActionFunctionSave",
 	"MacroActionFunctionRestore",
@@ -33,7 +59,7 @@ local MacroActionButtonOrder = {
 }
 
 function MBMainWindow:initialise()
-	self.LeftPanel = ISPanel:new(0, 0, 0, 0)
+	self.LeftPanel = PPanel:new(0, 0, 0, 0)
 	if MBDefine.Debug == 2 then
 		self.LeftPanel.backgroundColor = PColor.Red:toTable()
 	end
@@ -56,22 +82,16 @@ function MBMainWindow:initialise()
 	self.MacroList.drawBorder = true
 	self.LeftPanel:addChild(self.MacroList)
 
-	for _, id in ipairs(MB.Storage:getMacrosOrder()) do
-		self.MacroList:addItem(
-			id,
-			MB.Storage:getMacros(id),
-			getText("UI_MacroBuilder_Tooltip") .. ": " .. id
-		)
-	end
+	self:loadMacroList()
 
-	self.RightPanel = ISPanel:new(0, 0, 0, 0)
+	self.RightPanel = PPanel:new(0, 0, 0, 0)
 	if MBDefine.Debug == 2 then
 		self.RightPanel.backgroundColor = PColor.Red:toTable()
 	end
 	self.RightPanel:setVisible(false)
 	self:addChild(self.RightPanel)
 
-	self.MacroManagePanel = ISPanel:new(0, 0, 0, 0)
+	self.MacroManagePanel = PPanel:new(0, 0, 0, 0)
 	if MBDefine.Debug == 2 then
 		self.MacroManagePanel.backgroundColor = PColor.Orange:toTable()
 	end
@@ -95,7 +115,7 @@ function MBMainWindow:initialise()
 	self.MacroManageDelete:setOnClick(MBMainWindow.OnClickMacroMacroDelete)
 	self.MacroManagePanel:addChild(self.MacroManageDelete)
 
-	self.InfoPanel = ISPanel:new(0, 0, 0, 0)
+	self.InfoPanel = PPanel:new(0, 0, 0, 0)
 	if MBDefine.Debug == 2 then
 		self.InfoPanel.backgroundColor = PColor.Purple:toTable()
 	end
@@ -108,7 +128,7 @@ function MBMainWindow:initialise()
 	self.InfoNameValueText = PFakeButton:new(0, 0, 0, 0, "")
 	self.InfoPanel:addChild(self.InfoNameValueText)
 
-	self.MacroActionPanel = ISPanel:new(0, 0, 0, 0)
+	self.MacroActionPanel = PPanel:new(0, 0, 0, 0)
 	if MBDefine.Debug == 2 then
 		self.MacroActionPanel.backgroundColor = PColor.Violet:toTable()
 	end
@@ -137,7 +157,7 @@ function MBMainWindow:initialise()
 	)
 	self.MacroActionList:setOnReorder(MBMainWindow.OnReorderMacroActionList)
 	self.MacroActionPanel:addChild(self.MacroActionList)
-	self.MacroActionFunctionPanel = ISPanel:new(0, 0, 0, 0)
+	self.MacroActionFunctionPanel = PPanel:new(0, 0, 0, 0)
 	if MBDefine.Debug == 2 then
 		self.MacroActionFunctionPanel.backgroundColor = PColor.Emerald:toTable()
 	end
@@ -266,9 +286,6 @@ function MBMainWindow:initialise()
 
 	self.MacroActionFunctionPanel:setX(MBDefine.Padding)
 	self.MacroActionFunctionPanel:setY(self.MacroActionList.y)
-	-- self.MacroActionFunctionPanel:setHeight(
-	-- 	MBDefine.ItemHeight * 3 + MBDefine.Padding * 4
-	-- )
 
 	for i, v in ipairs(MacroActionButtonOrder) do
 		self[v]:setX(MBDefine.Padding)
@@ -352,6 +369,30 @@ function MBMainWindow:resizeWindow()
 	)
 	self.MacroActionFunctionRunningModeSelection:setWidth(macroActionFunctionWidth)
 
+end
+
+function MBMainWindow:loadMacroList()
+	self.MacroList:clear()
+	self.MacroList.AddCurrentMacroButton = nil
+
+	for _, id in ipairs(MB.Storage:getMacrosOrder()) do
+		self.MacroList:addMacro(id)
+	end
+end
+
+function MBMainWindow:reloadMacros()
+	if MB.ActionWindow.action_queue.running_macro then
+		MB.ActionWindow.action_queue:stop()
+	end
+	MB.setButtonStatus(self.MacroActionPlayButton, "play")
+
+	MB.EditActionWindow:close(false)
+	MB.RunningModeWindow:close(false)
+
+	self.current_item = nil
+	self.RightPanel:setVisible(false)
+	self:loadMacroList()
+	MBMainWindow.OnTextChangeMacroNameInput()
 end
 
 function MBMainWindow:openRightPanel()

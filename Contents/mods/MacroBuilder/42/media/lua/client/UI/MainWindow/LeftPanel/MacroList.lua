@@ -1,6 +1,10 @@
 function MBMainWindow.isCorrectMacroNameInput(input)
-	return #input >= 3 and
-		not MB.MainWindow.MacroList:contains(input)
+	local value, message = PGetInputWindow.check(input, "string", 3, 50)
+	if value == nil then return nil, message end
+	if MB.MainWindow.MacroList:contains(value) then
+		return nil, getText("UI_MacroBuilder_MacroNameExists")
+	end
+	return value
 end
 
 function MBMainWindow.OnTextChangeMacroNameInput()
@@ -30,10 +34,7 @@ function MBMainWindow.OnClickMacroList()
 			.MacroNameInput:getInternalText()
 		MB.MainWindow.MacroList:removeAddCurrentMacro()
 		if MBMainWindow.isCorrectMacroNameInput(current_input) then
-			MB.MainWindow.MacroList:addItem(
-				current_input, {},
-				getText("UI_MacroBuilder_Tooltip") .. ": " .. current_input
-			)
+			MB.MainWindow.MacroList:addMacro(current_input)
 			MB.Storage:addMacro(current_input)
 		end
 	else

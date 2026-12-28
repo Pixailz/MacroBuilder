@@ -22,7 +22,7 @@ function MBEditActionWindow:new(player)
 end
 
 function MBEditActionWindow:initialise()
-    self.MainPanel = ISPanel:new(0, 0, 0, 0)
+    self.MainPanel = PPanel:new(0, 0, 0, 0)
     if MBDefine.Debug then
         self.MainPanel.backgroundColor = PColor.Red:toTable()
     end
@@ -30,9 +30,9 @@ function MBEditActionWindow:initialise()
 
     self.MainPanel:setX(MBDefine.Margin)
     self.MainPanel:setY(MBDefine.Margin + self:titleBarHeight())
-	self.SettingsPanel = ISPanel:new(0, 0, 0, 0)
+	self.SettingsPanel = PPanel:new(0, 0, 0, 0)
 	self.MainPanel:addChild(self.SettingsPanel)
-	self.EditSettingsFunction = ISPanel:new(0, 0, 0, 0)
+	self.EditSettingsFunction = PPanel:new(0, 0, 0, 0)
 	self.MainPanel:addChild(self.EditSettingsFunction)
 
 	self.EditSettingsFunctionSave = ISButton:new(

@@ -197,7 +197,6 @@ function MBEditActionWindow:loadAction(action, callback)
 	self.onFinish = callback
 	self:clearSettings()
 	self.Action = action
-	-- Keep editor changes detached from the action's ModData-backed table.
 	self.OriginalRef = PUtils.deepCopy(
 		action.ActionArgsSerialized
 	)
